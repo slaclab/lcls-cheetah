@@ -275,6 +275,7 @@ def main():
         "bmad_requested_csr_ds_step_m": csr_step,
         "rf_divisor": config["rf_divisor"],
         "wake_bins": config["wake_bins"],
+        "wake_conventions": sorted({cavity.wake_convention for cavity in cavities}),
         "particle_identity": "Array order; input coordinates checked at CATHODE. Tao bunch1 does not expose particle IDs.",
         "twiss_convention": "Charge-magnitude weighted projected population covariance of (x, px/p0) and (y, py/p0); dispersion included.",
         "bmad_slave_rf_steps": rf_grid,

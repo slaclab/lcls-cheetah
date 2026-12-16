@@ -79,6 +79,10 @@ def main():
     parser.add_argument("--input", type=Path, required=True, help="particles.npz from validate_injector.py")
     parser.add_argument("--rf-steps", type=int, required=True, help="L0A active-body steps in both codes")
     parser.add_argument("--wake-bins", type=int, default=131072)
+    parser.add_argument(
+        "--wake-convention", choices=("bmad", "bmad_20260508"), default="bmad",
+        help="use bmad_20260508 only to reproduce the observed Bmad wake normalization",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.rf_steps < 2 or args.wake_bins < 4:
@@ -145,7 +149,7 @@ def main():
     cavity.wake_modes = torch.from_numpy(source_modes)
     cavity.wake_z_max = torch.tensor(z_max, dtype=torch.float64)
     cavity.wake_scale_with_length = True
-    cavity.wake_convention = "bmad"
+    cavity.wake_convention = args.wake_convention
     cavity.wake_num_bins = args.wake_bins
     cavity.wake = True
     source_input = np.load(args.input, allow_pickle=False)
@@ -268,6 +272,7 @@ def main():
         "configured_rf_steps": args.rf_steps,
         "bmad_slave_rf_steps": slave_steps,
         "wake_bins": args.wake_bins,
+        "wake_convention": args.wake_convention,
         "wake_modes_per_m": source_modes.tolist(),
         "wake_z_max_m": z_max,
         "source_rf": {key: source_rf[key] for key in ("L", "L_ACTIVE", "VOLTAGE", "PHI0", "RF_FREQUENCY", "FRINGE_TYPE", "CAVITY_TYPE")},

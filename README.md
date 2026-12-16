@@ -1,41 +1,45 @@
 # LCLS Cheetah–Bmad comparison
 
-The [CATHODE-to-TD11 candidate](runs/td11-source-rf-model/cathode_td11_candidate.json)
-contains source-resolved nonlinear transport, the two LH_UND Taylor maps, and
-six longitudinal cavity wakes. Its conversion report includes Bmad boundary
-alignment and CSR split points. The candidate retains the source RF step counts,
-but **has not been validated at those counts**. It is not an END model.
+The latest [mixed-wake TD11 candidate](runs/td11-mixed-wake-model/cathode_td11_candidate.json)
+uses the Bmad 20260508 compatibility convention for L0A, L0B, K21_1D and
+L1X, and the physical `bmad` convention for K21_1B and K21_1C. This is an
+explicit, empirically selected comparison model, not a general rule for Bmad
+cavities. Its [four-case validation](runs/td11-mixed-wake-validation/report.json)
+gives the following TD11 RMS Cheetah-minus-Bmad residuals:
+
+| Physics | x | tau | energy |
+|---|---:|---:|---:|
+| Collectives off | 4.24e-15 m | 1.43e-14 m | 0.000426 eV |
+| Wakes only | 0.112 nm | 8.43 nm | 179 eV |
+| CSR only | 0.304 µm | 87.1 nm | 1.52 keV |
+| Wakes and CSR | 0.134 µm | 92.4 nm | 580 eV |
+
+These are not acceptance claims: the existing collective checks and the
+[strict source-resolution transport check](runs/td11-mixed-wake-transport-precision.json)
+still fail. RF, full-line wake-grid and CSR convergence remain unestablished.
+The [issue notes](bmad_issues.md) describe cached-beta evidence and the
+isolated downstream cavity controls. This remains a TD11 model, not END.
+
+The candidate contains source-resolved nonlinear transport, the two LH_UND
+Taylor maps, and six longitudinal cavity wakes. Its conversion report includes
+Bmad boundary alignment and CSR split points.
 
 The comparison uses a synthetic 128-particle, 250 pC bunch with 6 MeV
 reference energy. The supplied Tao configuration instead starts a measured
 distribution at OTR2. The Bmad model uses a 6 MeV cathode reference: this
 comparison does not simulate emission or gun acceleration.
 
-## Current TD11 results
+## Opt-in Bmad wake compatibility
 
-The [four-case report](runs/td11-rf25/report.json) uses RF step counts reduced
-by a factor of 25, 32 CSR bins, one requested CSR interval per source piece,
-and 131072 Cheetah wake bins. At TD11, Cheetah minus Bmad RMS differences are:
+The `bmad_20260508` convention emulates an observed Bmad normalization and is
+not the direct physical wake calculation; the default `bmad` convention is
+unchanged. The mixed-wake model uses explicit per-cavity overrides.
+The [Bmad issue notes](bmad_issues.md) document the supporting controls.
 
-| Physics | x | tau | energy |
-|---|---:|---:|---:|
-| Collectives off | 4.20e-15 m | 1.49e-15 m | 1.60e-5 eV |
-| Wakes only | 1.21 µm | 11.23 µm | 49.08 keV |
-| CSR only | 0.302 µm | 0.0865 µm | 1.51 keV |
-| Wakes and CSR | 6.59 µm | 11.24 µm | 38.37 keV |
-
-The [transport precision check](runs/td11-transport-precision.json) passes at
-every aligned exit for that reduced grid. Its explicit RMS budgets are
-1e-12 m in x/y/tau, 1e-13 in normalized transverse momenta, and 5e-13 of the
-local reference energy plus 1e-8 eV; maximum limits are five times those
-values. This is an operational floating-point budget, not proof of convergence.
-
-Collective differences are reported rather than assigned a new acceptance
-threshold. The original, tighter cross-code predicates remain in the report
-and fail; consequently the comparison command exits nonzero. The first
-wake-related failure is at L0A exit; the first CSR-only failure is at BX01.
-The [combined phase spaces at TD11](runs/td11-rf25/phase_space_both_TD11.png)
-and all checkpoint particle arrays are saved alongside the report.
+The strict transport check first fails at K21_1B#2, with 0.000131 eV RMS
+against a 0.0000890 eV limit; at TD11 the limit is 0.000110 eV. The runner's
+older, looser transport predicate passes. Phase-space plots in the validation
+directory overlay Bmad and Cheetah on the same axes.
 
 ## Numerical and conversion checks
 
@@ -48,18 +52,14 @@ and all checkpoint particle arrays are saved alongside the report.
   65536, and 131072 bins against an independent direct pair sum. Its finest
   pair passes, but the complete three-grid check fails because the coarsest
   grid exceeds its 1 eV RMS budget. This is local to L0A, not the full line.
-- At 256 RF steps, the [L0A comparison](runs/l0a-wakebins-131072/report.json)
-  has 33.37 keV RMS wake-on energy disagreement. A
-  [Bmad midpoint diagnostic](runs/wake-diag-256/report.json) finds its wake
-  differs from the direct pair sum by a nearly constant factor close to an RF
-  reference-momentum ratio. This is a diagnostic observation, not a proven
-  cause or a correction; no suspected Bmad behavior is emulated.
 - The [isolated LH_UND test](runs/taylor-002/report.json) passes at both map
   exits and demonstrates a nonzero response relative to a drift.
-- The [earlier default-import audit](runs/td11-audit-002/audit.json) failed:
-  the importer omitted source Taylor behavior and BC1 overlay corrections.
-  The candidate resolves these from Tao, restores the maps, and aligns its
-  TD11 exit to within 1.5e-14 m. This alignment is not itself a tracking test.
+- An earlier reduced-grid [transport precision check](runs/td11-transport-precision.json)
+  passes at every aligned exit, but does not establish convergence.
+
+The refinement and reduced-grid reports are retained as summaries; their
+intermediate runs and particle arrays were removed during cleanup. They cannot
+be independently rechecked from those reports alone.
 
 CSR-step, full-line wake-grid, particle-count, and source-RF-grid convergence
 remain untested. Do not treat the collective results as verified or extend the
@@ -85,7 +85,8 @@ particle IDs. Losses and changed weights are rejected.
 
 ## Reproduce
 
-Use Python with PyTorch, NumPy, SciPy, Matplotlib, and PyTao, plus the
+Use Python with PyTorch, NumPy, SciPy, Matplotlib, h5py (for issue diagnostics),
+and PyTao, plus the
 [FACET-II Cheetah fork](https://github.com/roussel-ryan/cheetah/tree/facet2_benchmark)
 at commit `7d42d5b5ab79babe887adcb428b4bdbaa79d2db9`. The scripts verify
 Bmad conda package libraries; the recorded runs used Bmad 20260508.0
@@ -94,6 +95,9 @@ The recorded Cheetah and LCLS checkouts were dirty; the commit alone does not
 identify their contents. Reports record Python and `.bmad` source hashes, but
 do not include all helper scripts or the Tao init/startup files. Exact
 reproducibility requires preserving those files as well.
+The compatibility convention additionally requires the local fork changes to
+`cheetah/accelerator/cavity.py`. Model reports verify the fork's Python source
+hashes; regenerate an older model after changing the fork.
 
 ```bash
 export LCLS_LATTICE=/absolute/path/to/lcls-lattice
@@ -108,7 +112,9 @@ python validate_injector.py --lcls-root "$LCLS_LATTICE" \
   --bmad-prefix "$BMAD_PREFIX" --output runs/pre-rf-new
 
 python convert_td11.py --lcls-root "$LCLS_LATTICE" \
-  --bmad-prefix "$BMAD_PREFIX" --rf-divisor 25 --output runs/model-new
+  --bmad-prefix "$BMAD_PREFIX" --wake-convention bmad_20260508 \
+  --wake-convention-override K21_1B=bmad \
+  --wake-convention-override K21_1C=bmad --output runs/model-new
 
 # Runs off, wake, CSR, and combined cases. Nonzero exit retains failed checks.
 python validate_td11.py --lcls-root "$LCLS_LATTICE" \
@@ -121,6 +127,8 @@ python check_transport_precision.py runs/td11-new \
 
 `convert_td11.py` defaults to the original RF counts; `--rf-divisor` is an
 explicit diagnostic resolution reduction. `validate_td11.py` currently
-supports one CSR interval per source piece only. The saved refinement and
-diagnostic reports are retained as evidence; their analysis scripts have been
-removed. `validate_taylor.py` remains available for the isolated Taylor check.
+supports one CSR interval per source piece only. The saved RF and wake
+refinement reports are retained as evidence, though their analysis scripts
+have been removed. `validate_taylor.py` remains available for the isolated
+Taylor check.
+Overrides are explicit and unknown or duplicate cavity names are rejected.

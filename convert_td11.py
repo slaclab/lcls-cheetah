@@ -25,16 +25,42 @@ def tensor(value):
     return torch.tensor(value, dtype=torch.float64)
 
 
+def parse_wake_overrides(values):
+    overrides = {}
+    for value in values:
+        name, separator, convention = value.partition("=")
+        name = name.upper()
+        if not separator or not name or convention not in ("bmad", "bmad_20260508"):
+            raise ValueError(f"Invalid wake convention override: {value}")
+        if name in overrides:
+            raise ValueError(f"Duplicate wake convention override: {name}")
+        overrides[name] = convention
+    return overrides
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lcls-root", type=Path, required=True)
     parser.add_argument("--bmad-prefix", type=Path, required=True)
     parser.add_argument("--rf-divisor", type=int, default=1)
     parser.add_argument("--wake-bins", type=int, default=131072)
+    parser.add_argument(
+        "--wake-convention", choices=("bmad", "bmad_20260508"), default="bmad",
+        help="use bmad_20260508 only to reproduce the observed Bmad wake normalization",
+    )
+    parser.add_argument(
+        "--wake-convention-override", action="append", default=[], metavar="CAVITY=CONVENTION",
+        help="explicit per-cavity wake convention; can be repeated",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.rf_divisor < 1 or args.wake_bins < 4:
         parser.error("RF divisor must be positive and wake bins at least four")
+    try:
+        overrides = parse_wake_overrides(args.wake_convention_override)
+    except ValueError as exc:
+        parser.error(str(exc))
+    unused_overrides = set(overrides)
     root = args.lcls_root.resolve()
     os.environ["LCLS_LATTICE"] = str(root)
     library, package, library_hashes = verify_bmad_libraries(args.bmad_prefix)
@@ -111,10 +137,11 @@ def main():
                 element.wake_modes = torch.from_numpy(modes)
                 element.wake_z_max = tensor(maximum)
                 element.wake_scale_with_length = True
-                element.wake_convention = "bmad"
+                element.wake_convention = overrides.get(name, args.wake_convention)
+                unused_overrides.discard(name)
                 element.wake_num_bins = args.wake_bins
                 element.wake = True
-            changes.append({"name": element.name, "reason": "source RF overlays and wake", "before": before, "after": {"voltage": element.voltage.item(), "phase": element.phase.item(), "rf_steps": element.num_steps, "wake": element.wake}})
+            changes.append({"name": element.name, "reason": "source RF overlays and wake", "before": before, "after": {"voltage": element.voltage.item(), "phase": element.phase.item(), "rf_steps": element.num_steps, "wake": element.wake, "wake_convention": element.wake_convention if element.wake else None}})
         elif isinstance(element, (cheetah.Drift, cheetah.Quadrupole, cheetah.Solenoid)):
             element.tracking_method = "drift_kick_drift"
         elif isinstance(element, cheetah.TransverseDeflectingCavity):
@@ -126,6 +153,8 @@ def main():
             raise ValueError(f"Unsupported element {element.name}: {type(element).__name__}")
         corrected.append(element)
 
+    if unused_overrides:
+        raise ValueError(f"Wake overrides did not match enabled source cavities: {sorted(unused_overrides)}")
     aligned = []
     split_points = []
     spans = []
@@ -194,6 +223,8 @@ def main():
         "candidate_end_s_m": position,
         "rf_divisor": args.rf_divisor,
         "wake_bins": args.wake_bins,
+        "wake_convention": args.wake_convention,
+        "wake_convention_overrides": overrides,
         "warning_count": len(caught),
         "changes": changes,
         "alignment": aligned,

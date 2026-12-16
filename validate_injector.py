@@ -96,18 +96,24 @@ def moments(particles, charge):
 
 
 def plot_phase_space(path, bmad, cheetah_particles):
-    fig, axes = plt.subplots(2, 3, sharex="col", sharey="col", figsize=(12, 7))
-    for row, (label, particles) in enumerate((("Bmad", bmad), ("Cheetah", cheetah_particles))):
-        for column, (x, y, xlabel, ylabel) in enumerate((
-            (0, 1, "x [m]", "px / p0"),
-            (2, 3, "y [m]", "py / p0"),
-            (4, 5, "tau [m]", "delta"),
-        )):
-            axes[row, column].scatter(particles[:, x], particles[:, y], s=3)
-            axes[row, column].set_xlabel(xlabel)
-            axes[row, column].set_ylabel(ylabel)
-            axes[row, column].set_title(label)
-    fig.tight_layout()
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4))
+    for ax, (x, y, xlabel, ylabel) in zip(axes, (
+        (0, 1, "x [m]", "px / p0"),
+        (2, 3, "y [m]", "py / p0"),
+        (4, 5, "tau [m]", "delta"),
+    )):
+        ax.scatter(
+            bmad[:, x], bmad[:, y], s=24, facecolors="none",
+            edgecolors="tab:blue", linewidths=0.8, label="Bmad",
+        )
+        ax.scatter(
+            cheetah_particles[:, x], cheetah_particles[:, y], s=16,
+            marker="x", color="tab:orange", linewidths=0.8, label="Cheetah",
+        )
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="upper center", ncol=2)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
