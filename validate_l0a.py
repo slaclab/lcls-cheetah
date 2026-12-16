@@ -126,6 +126,11 @@ def main():
     for element in segment.elements:
         if isinstance(element, (cheetah.Drift, cheetah.Solenoid)):
             element.tracking_method = "drift_kick_drift"
+        elif not isinstance(element, (
+            cheetah.Marker, cheetah.Multipole, cheetah.HorizontalCorrector,
+            cheetah.VerticalCorrector, cheetah.Cavity,
+        )):
+            raise ValueError(f"Unsupported pre-L0A element: {element.name}: {type(element).__name__}")
     cavity = segment.l0a
     if not isinstance(cavity, cheetah.Cavity):
         raise ValueError("L0A was not converted as a cavity")
@@ -209,6 +214,14 @@ def main():
                     cheetah_points[element.name.upper()] = outgoing
         if set(cheetah_points) != set(POINTS):
             raise ValueError("Missing Cheetah checkpoint")
+        if label == "wake":
+            restored = cheetah.Segment.from_lattice_json(str(model_path), dtype=torch.float64)
+            with torch.no_grad():
+                np.testing.assert_allclose(
+                    restored(beam).particles.numpy(),
+                    cheetah_points["L0AWAKE"].particles.numpy(),
+                    rtol=1e-12, atol=1e-14,
+                )
         result_points = {}
         for point in POINTS:
             expected, source_coords, reference_energy, reference_p0c = bmad[point]
@@ -239,7 +252,7 @@ def main():
         data["passed"]
         for label in results.values()
         for data in label["points"].values()
-    ) and all(data["signal_error"]["passed"] for data in results["wake"]["points"].values())
+    ) and all(data["signal_error"]["passed"] for data in results["wake"]["points"].values()) and results["wake"]["points"]["L0AWAKE"]["bmad_signal_energy_rms_eV"] > 1e-3
     report = {
         "scope": ["CATHODE", "L0AWAKE"],
         "passed": passed,
