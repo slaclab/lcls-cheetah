@@ -1,0 +1,22 @@
+{
+  "status": "Bmad midpoint diagnostic; not a validation or correction",
+  "source": "/mnt/c/Users/rroussel/Documents/GitHub/lcls-lattice/bmad/models/cu_hxr/tao.init",
+  "library": "/home/rroussel/miniforge3/envs/lume/lib/libtao.so",
+  "input": "/mnt/c/Users/rroussel/Documents/GitHub/lcls-cheetah/runs/l0a-256-001/input.bmad",
+  "results": {
+    "128": {
+      "rf_steps": 128,
+      "particle_count": 128,
+      "direct_rms_eV": 73356.6128529632,
+      "bmad_rms_eV": 39854.09333098532,
+      "direct_vs_bmad_rms_eV": 33502.51952197853,
+      "least_squares_ratio_bmad_to_direct": 0.5432924419625127,
+      "p_before_mid_over_lord_exit_p": 0.5432936100730335,
+      "ratio_difference": -1.1681105207550502e-06,
+      "fit_residual_rms_eV": 0.004842100983519952,
+      "max_z_change_m": 6.746866195068979e-12,
+      "midpoint_stored_p0c_eV": 35222856.011953376,
+      "hypothesis": "ratio comparison is diagnostic only; not a verified cause or correction"
+    }
+  }
+}
