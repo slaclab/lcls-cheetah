@@ -1,0 +1,186 @@
+{
+  "status": "Reproduced six-coordinate restart difference; not a full-state restart or confirmed tracking defect",
+  "bmad_version": "20261128.0",
+  "bmad_build": "nompi_h9a6d46a_100",
+  "tao_library": "/home/rroussel/miniforge3/envs/lcls-bmad-20261128/lib/libtao.so",
+  "bmad_package_shared_library_sha256": {
+    "lib/libbmad.so": "2d2fcecc675378f8f380888f3d7cb76ee19d35a5c594b7669101051fb50745fc",
+    "lib/libforest.so": "64b26c1d7999df0e2a7f8caa6392e5fa46a36395424b002c8bc44855be439933",
+    "lib/libsim_utils.so": "f594dd467e8937cd1f0c5300a89eb23c96a3394ca7add99e34680bce04d4c3d6",
+    "lib/libtao.so": "28c286eac508a4a1e667145c07695e45c9a0af09cc34399d430add7af0ffbcb2"
+  },
+  "input_sha256": "7f81aeade2ecb36504cf6e36f11b6b120130fb482c9b95bd371951ccf77f37bd",
+  "worker_script_sha256": "270b69dc84314f61128c319b2da58118a891c484cd56d07378b1e783834160d9",
+  "raw_file_sha256": {
+    "bend-off-full-LHBEG.h5": "e9b529ed2c73517d73d578b79149eadba665a398f54e616b154d72fc09ae4255",
+    "bend-off-full.npz": "9700c9f383c33a5a0deac100fea179f4f4f18319fa051e812a6320d19e0fb683",
+    "bend-off-input.bmad": "f17a4c4aa3975772573ddc3994beb97b5362b769f7ace7ddb2cbd07dad2b3596",
+    "bend-off-restart-LHBEG.h5": "6ce9b49c05802184c826204c6f64fbf84a2521473aabd1cc9938497fea89a79c",
+    "bend-off-restart.npz": "e628651ddad3d7e6758f93231f3e08cce3ae6432db34f3a2fd205bc6ca39b3d7",
+    "bend-on-full-LHBEG.h5": "d6e4cc342b1617214a3e5fee0ce3c29e5ba170dd0da3e2929a858a01df31344d",
+    "bend-on-full.npz": "d0cd11c98f555cd3aeb046f1c2ab1f6f75d3f1edd1f012eba3e83ca4efe1bec9",
+    "bend-on-input.bmad": "24d9956738028af5b04e55606d7f7e97bd8cdf55087d855f4bfda47ec690c8f2",
+    "bend-on-restart-LHBEG.h5": "15ff3396a41662f6262c853237ae478a7c2b6fda446aaecf959ce20d17f95eaa",
+    "bend-on-restart.npz": "0b663d51b48d8bd8732ddf4b614160c2312ac285132a3f6df7bd115cbf5103b5"
+  },
+  "results": {
+    "bend_wake_off": {
+      "start": {
+        "x": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "px": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "y": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "py": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "z": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "pz": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "p0c": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "t": {
+          "rms": 2.347243814890069e-21,
+          "maximum": 8.490181807244276e-21
+        }
+      },
+      "end": {
+        "x": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "px": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "y": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "py": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "z": {
+          "rms": 2.481867492556413e-14,
+          "maximum": 8.074096946586451e-14
+        },
+        "pz": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "p0c": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "t": {
+          "rms": 2.423244840335357e-21,
+          "maximum": 8.741644713460396e-21
+        }
+      },
+      "cached_beta_control": {
+        "bend_length_m": 0.1247603979295033,
+        "full_minus_momentum_beta_rms": 1.9892722917685676e-13,
+        "full_minus_restart_beta_rms": 1.9892998501960188e-13,
+        "z_prediction_residual_rms_m": 1.8669488400391795e-17
+      }
+    },
+    "bend_wake_on": {
+      "start": {
+        "x": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "px": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "y": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "py": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "z": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "pz": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "p0c": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "t": {
+          "rms": 4.104660857738334e-15,
+          "maximum": 6.090736136603644e-15
+        }
+      },
+      "end": {
+        "x": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "px": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "y": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "py": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "z": {
+          "rms": 1.6268398122132448e-08,
+          "maximum": 2.4135489919141495e-08
+        },
+        "pz": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "p0c": {
+          "rms": 0.0,
+          "maximum": 0.0
+        },
+        "t": {
+          "rms": 4.158926577798146e-15,
+          "maximum": 6.171243898470311e-15
+        }
+      },
+      "cached_beta_control": {
+        "bend_length_m": 0.1247603979295033,
+        "full_minus_momentum_beta_rms": 1.3039619818466904e-07,
+        "full_minus_restart_beta_rms": 1.3039619823691808e-07,
+        "z_prediction_residual_rms_m": 2.0459021509195724e-17
+      }
+    }
+  },
+  "electron_mass_eV": 510998.95069,
+  "dtype": "float64",
+  "helper_sha256": {
+    "validate_injector.py": "269e51a9247a63cd100b9e02b921c9a3100a3aabe395f444d5e7f566ae41b739"
+  },
+  "conversion_report_sha256": "62d582abe04c088c09e53a5ff1d1cd862898435228b945343abbe52d75f1b896"
+}

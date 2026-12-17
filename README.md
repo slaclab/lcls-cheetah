@@ -3,8 +3,10 @@
 ## Final deliverables
 
 The final Cheetah lattice tracks CATHODE through END from
-`lcls-lattice/bmad/models/cu_hxr/tao.init`. The benchmark results below quantify
-agreement with Bmad; strict accuracy and convergence criteria are not satisfied.
+`lcls-lattice/bmad/models/cu_hxr/tao.init`. The final deliverables use
+conda-forge Bmad `20261128.0`, the latest Linux conda release available on
+2026-12-17, with physical wake normalization.
+Strict accuracy and convergence criteria are not satisfied.
 
 - [Cheetah lattice](runs/final_model/cathode_end_candidate.json)
   and [conversion/provenance](runs/final_model/conversion.json).
@@ -50,7 +52,7 @@ and environment variables are in [Environment and reproduction](#environment-and
 Use fresh output paths rather than overwriting the retained final results.
 
 1. **Prepare the environment and source.** Use the required Cheetah fork and
-   Bmad 20260508 installation. Set `LCLS_LATTICE`, `BMAD_PREFIX`, and
+   Bmad 20261128 installation. Set `LCLS_LATTICE`, `BMAD_PREFIX`, and
    `PYTHONPATH` as documented below. The converter reads
    `bmad/models/cu_hxr/tao.init` within the LCLS lattice checkout.
 2. **Recover the benchmark launch.** Extract the original `input` coordinates
@@ -59,10 +61,10 @@ Use fresh output paths rather than overwriting the retained final results.
    below. This preserves the exact 128 particles and weights; do not generate
    a new bunch when comparing against the retained result.
 3. **Convert the lattice.** Run [convert_lcls.py](convert_lcls.py) with
-   `--end END --wake-convention bmad_20260508_source --wake-bins 131072
+   `--end END --wake-convention bmad --wake-bins 131072
    --wall-wake-bins 1048576`. Its output directory contains
-   `cathode_end_candidate.json` and `conversion.json`: the model, source-derived
-   wake references, aligned exits, CSR split points, and provenance.
+   `cathode_end_candidate.json` and `conversion.json`: the model, wake tables,
+   aligned exits, CSR split points, and provenance.
    Conversion alone neither tracks the bunch nor certifies agreement.
 4. **Benchmark against Bmad.** Run [validate_lcls.py](validate_lcls.py) with
    `--candidate` pointing to the new conversion directory, `--input` to the
@@ -134,35 +136,15 @@ at the physical midpoint, including when RF or CSR tracking slices the cavity.
 Preserve finite source-piece boundaries and upstream history for CSR; restarting
 only the particles is not equivalent to uninterrupted collective tracking.
 
-### Source-derived wake references
+### Wake normalization
 
-The opt-in `bmad_20260508_source` convention reproduces Bmad 20260508's
-reference bookkeeping without changing source strengths or fitting wake amplitudes:
-
-1. **Owner versus local momentum.** Bmad divides the mode potential by the
-   physical wake owner's exit `p0c`, while particle coordinates use the local
-   wake-point `p0c`. The physical kick therefore contains the ratio
-   `p0c_local / p0c_owner`.
-2. **RF boundary selection.** Bmad's position-derived `int(r_rel) + 1` can
-   select opposite sides of a nominal midpoint RF boundary because of
-   absolute-position roundoff.
-   Tao's formatted `ele_head` positions lose the decisive low bits: the
-   converter must use binary `tao.evaluate("ele::NAME[s]")` coordinates.
-3. **Last-super-slave exception.** Bmad's RF setup assigns the full owner's
-   exit reference to a slice of its last super-slave, even when its physical
-   wake is near the midpoint. The converter derives this rule from source topology.
-
-The final lattice stores `wake_reference_position`: 229 cavities use a position-derived
-RF reference, and 68 use the last-super-slave exit reference. The actual slice
-position and selection rule remain in conversion provenance. There are **no
-cavity-name overrides**.
-
-The physical `bmad` wake convention remains available. This is version-specific
-compatibility, not a silent change to the physical default.
-Float64 geometry is required. Regenerate metadata
-after source geometry or placement changes; changing `num_steps` recomputes
-the RF index. Geometry derivatives across this discrete branch are not a
-smooth physical model.
+The final model uses the physical `bmad` wake convention. Bmad 20261128 includes
+the [upstream normalization fix](https://github.com/bmad-sim/bmad-ecosystem/pull/2297),
+which normalizes wake kicks using the particle's local reference momentum.
+No legacy compatibility convention, cavity-name overrides, or fitted wake
+amplitudes are used. Regenerate the model after changing source geometry,
+strengths, integration counts, or Bmad libraries; the runner checks conversion
+and library provenance rather than silently accepting a different reference.
 
 ## Final END results
 
@@ -171,18 +153,18 @@ all four cases. Residuals are Cheetah minus Bmad, using identical particles:
 
 | Physics | END RMS energy | END maximum energy | END RMS tau |
 |---|---:|---:|---:|
-| Collectives off | 0.00397 eV | 0.0123 eV | 0.00326 nm |
-| Wakes only | 2.077 keV | 3.814 keV | 1.094 nm |
-| CSR only | 165.630 keV | 454.619 keV | 60.677 nm |
-| Wakes and CSR | 26.066 keV | 57.921 keV | 22.712 nm |
+| Collectives off | 1.833 eV | 11.468 eV | 0.00318 nm |
+| Wakes only | 2.376 keV | 4.260 keV | 0.542 nm |
+| CSR only | 11.870 keV | 32.568 keV | 8.074 nm |
+| Wakes and CSR | 21.528 keV | 93.884 keV | 2.665 nm |
 
-At BEGUNDH, the combined residual is 21.378 keV RMS energy and 12.229 nm RMS tau.
+At BEGUNDH, the combined residual is 22.228 keV RMS energy and 0.904 nm RMS tau.
 
 **Accuracy limits:** all three collective comparisons and induced-signal
 checks fail their configured budgets. First budget crossings are
 BXH1#2 for wakes/combined and BX01#2 for CSR-only. The runner's loose
 transport check passes; the [strict transport check](runs/final_transport_precision.json)
-fails first at K21_1B#2.
+fails first at QB#1. Both validation commands returned exit status 1.
 
 Full-line RF, wake-grid, CSR-step, and particle-count convergence are not
 established. Cheetah uses a horizontal projected-path CSR
@@ -191,14 +173,21 @@ responses are coupled, not additive; the smaller combined error does not rule
 out cancellation or certify CSR accuracy. No tolerances were relaxed and failed
 predicates/nonzero validation exits remain in the saved evidence.
 
+The [Bmad-only restart control](runs/final_validation/restart_control.json)
+also reproduces the six-coordinate restart observation on this release:
+16.268 nm RMS exit z disagreement with upstream wakes on. Cached beta and
+absolute time are not preserved by that restart, so this is not yet a
+confirmed tracking defect; see [the maintainer follow-up note](bmad_issues.md).
+
 ## Result files
 
-Only the final deliverables remain, including the original launch coordinates
-and charges inside the particle snapshots:
+The retained deliverables include the original launch coordinates and charges
+inside the particle snapshots:
 
 - [Final model](runs/final_model/): lattice JSON and conversion metadata.
 - [Final END benchmark](runs/final_validation/): report, particle
-  snapshots, Bmad-format launch, and all 32 checkpoint plots.
+  snapshots, Bmad-format launch, all 32 checkpoint plots, and the restart-control
+  report.
 - [Final strict-precision report](runs/final_transport_precision.json).
 
 Saved reports preserve their original provenance. Embedded paths can predate
@@ -236,17 +225,23 @@ Their diagnostic input data must be regenerated before use. Tests remain in
 Use Python with PyTorch, NumPy, SciPy, Matplotlib, h5py, and PyTao, plus the
 [LCLS benchmark Cheetah branch](https://github.com/roussel-ryan/cheetah/tree/lcls_benchmark)
 at commit [1936011edc9afc9e850583f8a9dc0f132e07f433](https://github.com/roussel-ryan/cheetah/commit/1936011edc9afc9e850583f8a9dc0f132e07f433).
-This commit includes the source-aware cavity wakes, thin wall wakes, and CSR
+This commit includes the cavity wakes, thin wall wakes, and CSR
 roll support used here. Its Python source content matches the benchmark
 checkout after normalizing CRLF/LF line endings. Reports retain the original
 byte-level source hashes: a checkout with different line endings can fail the
 saved model's provenance checks. In that case, regenerate the candidate with
 the converter rather than editing saved hashes.
-The Bmad reference is conda-forge `20260508.0`
-`nompi_h435f159_100`; the source-aware converter rejects other versions.
+The Bmad reference is conda-forge `20261128.0`, build `nompi_h9a6d46a_100`,
+installed at `/home/rroussel/miniforge3/envs/lcls-bmad-20261128`.
 This project does not vendor either checkout.
 
 The recorded Python was `/home/rroussel/miniforge3/envs/lume/bin/python`.
+The separate Bmad prefix contains native dependencies, not the Python
+benchmark packages. This Linux build uses HDF5 1.14, compatible with the
+existing scientific environment. The existing PyTao emits a version-banner
+parsing warning; the converter and runner independently verify the conda
+library hashes and the actual mapped Tao library.
+
 Preserve the lattice sources and Tao init/startup files as well as the fork:
 provenance inventories cover `.bmad`/Python sources but not every helper
 or initialization file.
@@ -255,10 +250,15 @@ Each output directory below must be new. Full-line and strict-precision
 commands are expected to return nonzero while the retained budgets fail.
 
 ```bash
+# Install only if this separate prefix does not already exist.
+conda create --prefix "$HOME/miniforge3/envs/lcls-bmad-20261128" \
+  --override-channels --channel conda-forge \
+  "bmad=20261128.0=nompi_h9a6d46a_100"
+
 export LCLS_LATTICE=/absolute/path/to/lcls-lattice
-export BMAD_PREFIX=/absolute/path/to/bmad-conda-environment
+export BMAD_PREFIX="$HOME/miniforge3/envs/lcls-bmad-20261128"
 export PYTHONPATH=/absolute/path/to/cheetah-fork
-export LD_LIBRARY_PATH="$BMAD_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$BMAD_PREFIX/lib"
 export OMP_NUM_THREADS=1
 export MPLBACKEND=Agg
 
@@ -271,9 +271,9 @@ with np.load("runs/final_validation/particles.npz", allow_pickle=False) as saved
         np.savez(output, input=saved["input"], charge=saved["charges"])
 PY
 
-# Regenerate the current source-aware candidate.
+# Regenerate the current physical-wake candidate.
 python convert_lcls.py --lcls-root "$LCLS_LATTICE" --bmad-prefix "$BMAD_PREFIX" \
-  --end END --wake-convention bmad_20260508_source \
+  --end END --wake-convention bmad \
   --wake-bins 131072 --wall-wake-bins 1048576 --output runs/model-new
 
 # Full END ladder: off, wakes only, CSR only, then both.
