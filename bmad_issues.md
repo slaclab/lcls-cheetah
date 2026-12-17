@@ -1,103 +1,91 @@
-# Potential Bmad longitudinal tracking issues
+# Suggested Bmad follow-up: longitudinal restart state after wakes
 
-These are observations, not confirmed defects or a complete root-cause analysis.
-Tests used the conda-forge Bmad `20260508.0` `nompi_h435f159_100` libraries,
-verified against the package record, with 128 identical synthetic particles.
-The diagnostic results and raw snapshots are not retained; use the commands
-below to regenerate them.
+## Status and scope
 
-## Accelerating cavity wake normalization
+This is a request to clarify restart-state semantics and, if necessary, add a
+tracking correction and regression test. It is not a confirmed current Bmad bug.
+The observation was reproduced using conda-forge Bmad `20260508.0`,
+build `nompi_h435f159_100`, with libraries verified against the package record.
+A current Bmad binary has not been tested.
 
-For an isolated traveling-wave cavity with the LCLS S-band wake, we compared
-Bmad's wake-on minus wake-off momentum kick at a midpoint marker with an
-independent causal particle-pair sum, including the half self-wake. The cavity
-has 256 RF steps and the same input in each case.
+## Reproduced observation
 
-| Voltage | Direct RMS kick | Bmad RMS kick | Bmad/direct fit |
-|---|---:|---:|---:|
-| 0 MV | 73.40 keV | 73.40 keV | 1.000000 |
-| 20 MV | 73.37 keV | 45.03 keV | 0.613700 |
-| 58.01 MV | 73.35 keV | 39.98 keV | 0.545063 |
+Using 128 synthetic electrons in the LCLS `cu_hxr` lattice, we compared:
 
-For the L0A case, the fitted ratio closely tracks the reference momentum just
-before the midpoint RF step divided by the cavity exit reference momentum. This suggests a
-reference-normalization issue, but the code path and its intended semantics
-have not been conclusively established. The diagnostic measures momentum
-kicks using the saved midpoint reference; it does not establish a general
-physical error for other cavities, versions, or tracking modes.
+1. Uninterrupted tracking from `CATHODE` through the first dogleg bend, `BXH1#2`.
+2. A fresh Tao process starting at `LHBEG`, using the uninterrupted run's six
+   coordinates, reference momentum and charge, and tracking to the same exit.
 
-The opt-in Cheetah `bmad_20260508` wake convention reproduces this observed
-normalization; it is **not** the direct physical wake calculation.
+CSR, space charge, radiation and apertures were disabled. Upstream short-range
+wakes were independently enabled or disabled; the tested bend has no wake or
+CSR history to reconstruct.
 
-### Downstream cavities are not equivalent
+The six coordinates and reference momentum at `LHBEG` match exactly.
 
-Fresh-process restarts at each K21 cavity entrance use the same particles for
-wake-on and wake-off tracking, with CSR and other excluded effects off. The
-table compares the wake-induced exit energy changes in Bmad and Cheetah:
-
-| Cavity | Bmad signal RMS | `bmad` signal residual RMS | `bmad_20260508` residual RMS |
-|---|---:|---:|---:|
-| K21_1B | 67.99 keV | 1.41 eV | 8.22 keV |
-| K21_1C | 67.99 keV | 0.615 eV | 4.97 keV |
-| K21_1D | 67.54 keV | 4.60 keV | 0.0478 eV |
-
-These are local restart tests, not proof of convergence or equivalence for
-other lattices. They demonstrate that applying one normalization to every
-cavity is wrong for this comparison; the mechanism for the difference between
-the K21 cavities is not yet established. The mixed-wake candidate explicitly
-uses the conventions in the table rather than silently inferring a general rule.
-
-## Bend timing after restart
-
-We tracked the LCLS line through the first dogleg bend in Bmad, then restarted
-in a fresh Bmad process at `LHBEG` with the same six coordinates, reference
-momentum and charge. CSR, space charge, radiation, and apertures were off.
-There is no collective history inside the tested bend. Coordinates at restart
-agreed exactly at the reported precision.
-
-| Upstream wakes | RMS z difference at BXH1#2 | Maximum |
+| Upstream wakes | RMS exit z difference | Maximum exit z difference |
 |---|---:|---:|
 | Off | 2.48e-14 m | 8.07e-14 m |
 | On | 9.23e-9 m | 1.37e-8 m |
 
-The other five coordinates and reference momentum agreed exactly in this
-comparison. Momentum-derived Cheetah tau at the bend exit differs from the
-uninterrupted Bmad trajectory by 9.27e-9 m RMS with wakes on, but from the
-restarted Bmad trajectory by 5.63e-11 m RMS. The restart recreates internal
-particle metadata; it does not preserve every hidden state variable or the
-original absolute time. At the wake-on restart the reported absolute time
-differs by 2.26e-15 s RMS.
+The other five exit coordinates and reference momentum match exactly.
+However, the restart does **not** preserve the complete particle state:
+the wake-on absolute time at `LHBEG` differs by 2.26e-15 s RMS.
+This is therefore not a demonstration that identical complete Bmad states
+track differently.
 
-Bmad's HDF5 beam export records `time = -z / (cached_beta * c)`. At LHBEG,
-the beta derived from this time differs from the beta derived from momentum by
-7.40e-8 RMS with wakes on. The bend expression
-`length * (beta_full - beta_restart) / beta_reference` predicts the observed
-z difference with 2.09e-17 m RMS residual. With wakes off, the corresponding
-beta difference is 1.99e-13 RMS and prediction residual is 1.71e-17 m. This
-strongly supports a cached-beta explanation for the tested bend restart,
-including its small wake-off difference; it does not establish the entire TD11
-error or a general physical defect.
+## Evidence pointing to cached beta
 
-A temporary, model-specific cached-beta experiment also reduced the dogleg
-timing error, but its assumptions about RF, deflector and collective-state
-updates have not been validated generally. It is not part of the production
-Cheetah tracking path. In particular, the source-resolution strict nonlinear
-precision check still fails and this evidence does not justify proceeding to END.
+The HDF5 beam export records relative time as
+`time = -z / (cached_beta * c)`. Inferring beta from this export at `LHBEG`
+gives a 7.40e-8 RMS difference from momentum-derived beta with upstream wakes on.
 
-## Reproduce
+For bend length 0.1247603979295033 m, the expression
 
-With the environment described in the [README](README.md), run:
+```text
+length * (beta_uninterrupted - beta_restart) / beta_reference
+```
+
+predicts the observed exit z difference with a 2.09e-17 m RMS residual.
+This strongly supports a cached-beta explanation for this restart comparison,
+but does not establish whether the difference is a tracking defect or an
+incomplete restart representation.
+
+## Suggested changes for maintainers to consider
+
+1. **Clarify the state contract after a longitudinal wake kick.** Document
+   whether `coord%beta` should agree with the updated momentum immediately,
+   how `z` and absolute time remain consistent, and which state fields a
+   restart must preserve. If the cached beta is intentionally different,
+   document that convention and the supported lossless restart procedure.
+2. **Check the wake-to-bend transition on current Bmad.** If the documented
+   contract requires momentum-consistent beta, check whether longitudinal wake
+   kicks leave it stale. Any correction should keep beta, z and time consistent
+   with the intended coordinate convention, rather than resetting beta alone.
+3. **Add a Bmad-only regression for the supported restart procedure.** Compare
+   uninterrupted tracking against a full-state save/reload before a bend,
+   with upstream wakes both off and on. Verify equivalent restart state first,
+   then compare longitudinal coordinates and time after the bend.
+
+Before presenting this as an unresolved bug, repeat the control on a current
+build and establish whether a supported full-state restart removes the
+difference. This observation does not attribute the full-line Cheetah/Bmad
+energy or CSR residuals to Bmad.
+
+## Reproducing the tested older-build observation
+
+Use the environment and retained inputs described in the [README](README.md).
+From the project root, choose a new output directory and run:
 
 ```bash
-python bmad_issue_diagnostics.py --lcls-root "$LCLS_LATTICE" \
+python -m archive.bmad_issue_diagnostics --lcls-root "$LCLS_LATTICE" \
   --bmad-prefix "$BMAD_PREFIX" \
-  --input runs/td11-mixed-wake-validation/input.bmad \
-  --candidate runs/td11-mixed-wake-model/cathode_td11_candidate.json \
+  --input runs/final_validation/input.bmad \
+  --candidate runs/final_model/cathode_end_candidate.json \
   --output runs/bmad-issues-new
 ```
 
-The script launches fresh Tao processes for each case and saves both raw
-particle arrays, HDF5 timing exports, and its report. It requires h5py, the
-retained input file or an equivalent 128-particle Bmad-format cathode beam.
-The lattice source and configured Cheetah fork must also be preserved for exact
-reproducibility.
+Inspect `results.bend_wake_off` and `results.bend_wake_on` in the generated
+`report.json`, alongside the raw snapshots and HDF5 timing exports.
+The archived harness also runs other historical diagnostics; only its bend
+restart controls support this note. Its Cheetah candidate and environment
+are version-specific, so this command is not a current-Bmad validation.

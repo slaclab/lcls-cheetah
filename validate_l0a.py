@@ -22,7 +22,7 @@ POINTS = ("CATHODE", "ZLIN00", "L0AWAKE")
 RMS_LIMITS = np.array([1e-8, 1e-9, 1e-8, 1e-9, 1e-9, 10.0])
 
 
-def wake_modes(path):
+def wake_modes(path, *, scale_with_length=True):
     text = re.sub(r"!.*", "", path.read_text())
     rows = re.findall(r"longitudinal\s*=\s*\{([^}]+)\}", text)
     modes = []
@@ -32,8 +32,9 @@ def wake_modes(path):
             raise ValueError(f"Unsupported wake mode in {path}")
         modes.append([float(value) for value in fields[:4]])
     maximum = re.search(r"z_max\s*=\s*([\d.eE+-]+)", text)
-    if not modes or maximum is None or not re.search(r"scale_with_length\s*=\s*T", text, re.I):
-        raise ValueError(f"Expected length-scaled monopole wake in {path}")
+    expected_scale = "T" if scale_with_length else "F"
+    if not modes or maximum is None or not re.search(rf"scale_with_length\s*=\s*{expected_scale}\b", text, re.I):
+        raise ValueError(f"Unexpected monopole wake or length scaling in {path}")
     return np.array(modes), float(maximum[1])
 
 
