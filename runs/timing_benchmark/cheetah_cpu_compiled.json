@@ -1,0 +1,169 @@
+{
+  "backend": "cpu",
+  "device": "cpu",
+  "gpu_name": null,
+  "cpu": "x86_64",
+  "torch_version": "2.12.0+cu130",
+  "cuda_build_version": "13.0",
+  "python_version": "3.13.13",
+  "dtype": "float64",
+  "threads": 1,
+  "warmup_seconds": [
+    84.58329938200768
+  ],
+  "measured_seconds": [
+    85.12004956800956,
+    86.78987244699965,
+    84.28655970700493
+  ],
+  "median_seconds": 85.12004956800956,
+  "endpoint_checks": [
+    {
+      "rms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum_limits": [
+        1e-08,
+        1e-09,
+        1e-08,
+        1e-09,
+        1e-09,
+        1000.0
+      ],
+      "passed": true
+    },
+    {
+      "rms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum_limits": [
+        1e-08,
+        1e-09,
+        1e-08,
+        1e-09,
+        1e-09,
+        1000.0
+      ],
+      "passed": true
+    },
+    {
+      "rms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum_limits": [
+        1e-08,
+        1e-09,
+        1e-08,
+        1e-09,
+        1e-09,
+        1000.0
+      ],
+      "passed": true
+    },
+    {
+      "rms": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maximum_limits": [
+        1e-08,
+        1e-09,
+        1e-08,
+        1e-09,
+        1e-09,
+        1000.0
+      ],
+      "passed": true
+    }
+  ],
+  "endpoint_check_units": [
+    "m",
+    "dimensionless",
+    "m",
+    "dimensionless",
+    "m",
+    "eV"
+  ],
+  "scope": [
+    "CATHODE",
+    "END"
+  ],
+  "particles": 128,
+  "total_charge_C": 2.5000000000000007e-10,
+  "csr_bins": 32,
+  "csr_steps_per_source_piece": 1,
+  "cavity_wakes": 297,
+  "thin_wakes": 3,
+  "timing_scope": "tracking only; Bmad includes Tao track_beam and saved_at=*; Cheetah consumes the CSR generator without storing exits; excludes setup, endpoint checks, plotting and file output",
+  "effective_bmad_com": null,
+  "effective_space_charge_com": null,
+  "provenance": {
+    "bmad_version": "20261128.0",
+    "bmad_build": "nompi_h9a6d46a_100",
+    "tao_library": "/home/rroussel/miniforge3/envs/lcls-bmad-20261128/lib/libtao.so",
+    "bmad_package_shared_library_sha256": {
+      "lib/libbmad.so": "2d2fcecc675378f8f380888f3d7cb76ee19d35a5c594b7669101051fb50745fc",
+      "lib/libforest.so": "64b26c1d7999df0e2a7f8caa6392e5fa46a36395424b002c8bc44855be439933",
+      "lib/libsim_utils.so": "f594dd467e8937cd1f0c5300a89eb23c96a3394ca7add99e34680bce04d4c3d6",
+      "lib/libtao.so": "28c286eac508a4a1e667145c07695e45c9a0af09cc34399d430add7af0ffbcb2"
+    },
+    "model_sha256": "b7f98cb8773d421f743524b601954381fe5a1ccfe699d87cc09cee2ea4cfdd17",
+    "conversion_sha256": "266f5b727358914ab9460e9b1b404c815c7794116faa15d74e81e8e5f70737a7",
+    "validation_report_sha256": "81f7030bddbf438b0614da00a0417e460b4cf9aa7079c834b912fe9ac2a2f2c5",
+    "validation_particles_sha256": "442011b0fb7242a3a9f41d19337ecd698e535a676b25b44141f4d5126e675e95",
+    "bmad_input_sha256": "7f81aeade2ecb36504cf6e36f11b6b120130fb482c9b95bd371951ccf77f37bd",
+    "script_sha256": "1f942c3b0dd1c9d0cfaf956746675948f2efe0b14ce6990e79c2d6178e3a81ad",
+    "cheetah_path": "/mnt/c/Users/rroussel/Documents/GitHub/cheetah/cheetah/__init__.py"
+  }
+}

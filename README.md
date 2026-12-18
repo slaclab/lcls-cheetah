@@ -179,6 +179,71 @@ also reproduces the six-coordinate restart observation on this release:
 absolute time are not preserved by that restart, so this is not yet a
 confirmed tracking defect; see [the maintainer follow-up note](bmad_issues.md).
 
+## Experimental pyDFCSR 1D backend
+
+The separate Cheetah branch `experiment/pydfcsr-1d` adds an opt-in adapter
+importing upstream pyDFCSR 1D.
+The native Cheetah solver remains the default. This is a different CSR model,
+not an optimization preserving the original physics.
+
+On the same CATHODE-to-END 128-electron, 250 pC launch, with nonlinear
+transport, RF, Taylor maps, longitudinal wakes and CSR enabled, one CPU thread,
+32 CSR bins and one interval per source piece, the experimental run took
+56.722, 57.595 and 56.256 s after a 57.311 s warmup. Its 56.722 s median is
+1.50x faster than the 85.120 s native compiled-solver median. The timed repeats
+consume the same tracking generator without retaining exits; the warmup also
+captures aligned exits. The timings are separate runs on a shared machine.
+
+The speedup is **not an equivalent-physics speedup**. At END, experimental
+versus Bmad particle RMS differences are 68.3 micrometres in x, 51.6 micrometres
+in y, 1.04 micrometres in tau and 2.40 MeV in energy; versus native Cheetah
+they are 68.3 micrometres, 51.6 micrometres, 1.04 micrometres and 2.40 MeV.
+The first native energy RMS difference above 0.01 eV occurs at BXH1#2.
+This experiment does not meet the existing collective agreement budgets and
+does not establish numerical convergence. No experimental GPU timing was run.
+
+pyDFCSR uses an ultrarelativistic isolated-bend model, discards earlier bend
+history at each new bend, and has no transverse CSR force. The adapter uses
+upstream extent binning without smoothing, linear wake interpolation, the
+local reference energy and arc-length kick intervals; the native solver uses
+its own deposition and projected chord lengths. A one-million-cell bend-weight
+safety limit raises an error rather than changing the upstream kernel.
+The adapter requires unbatched, equal-charge electrons on CPU under
+`torch.no_grad()` and rejects particle losses. It does not validate
+multidirectional reference-history physics.
+
+The [experiment report](runs/timing_benchmark/pydfcsr_clean/report.json)
+contains per-exit residuals and signal residuals, moments, timing samples and
+source hashes; [particle snapshots](runs/timing_benchmark/pydfcsr_clean/particles.npz)
+preserve order, charges and reference energies. Eight phase-space plots compare
+Bmad with experimental Cheetah, including
+[END](runs/timing_benchmark/pydfcsr_clean/phase_space_END.png) and
+[TD11](runs/timing_benchmark/pydfcsr_clean/phase_space_TD11.png).
+The [conversion](runs/timing_benchmark/pydfcsr_model_lf/conversion.json)
+records the experimental source hashes; its model JSON is byte-identical to
+the compiled native benchmark. An independent full run produced identical
+particles at all aligned exits. Forty-one focused native and experimental CSR
+tests passed, including direct upstream bend and drift wake comparisons.
+
+For reproduction, use the experimental Cheetah branch, pyDFCSR commit
+`b873772ff0419a203d90efd752593bef27dd4bf1` and Bmad-X commit
+`563c8254300fc19758e2bec9460a2bb65f25da95`. pyDFCSR's imports also require
+`mpi4py` and a compatible MPI library. With the environment below configured,
+point these variables at the respective checkouts and dependencies, then run:
+
+```bash
+export PYTHONPATH="/path/to/experiment-pydfcsr-1d:/path/to/pyDFCSR:/path/to/Bmad-X:/path/to/mpi4py-dependencies:$PWD"
+export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+python benchmark_pydfcsr.py --lcls-root "$LCLS_LATTICE" \
+  --candidate runs/timing_benchmark/pydfcsr_model_lf \
+  --validation runs/final_validation \
+  --output runs/timing_benchmark/pydfcsr-new --warmups 1 --repeats 3
+```
+
+The imports must resolve to the recorded sources and their compatible native
+libraries. Regenerate the candidate with the converter if source hashes differ;
+always use a fresh output directory.
+
 ## Result files
 
 The retained deliverables include the original launch coordinates and charges
@@ -195,12 +260,14 @@ directory renames; use the current links above to locate the files.
 
 ## Scripts
 
-The top level contains only the core workflow and its imported helpers:
+The top level contains the core workflow, experimental benchmark and imported helpers:
 
 - [convert_lcls.py](convert_lcls.py): convert CATHODE to TD11 or END.
 - [validate_lcls.py](validate_lcls.py): run the full four-case comparison.
 - [check_transport_precision.py](check_transport_precision.py): apply the
   separate strict transport criterion.
+- [benchmark_pydfcsr.py](benchmark_pydfcsr.py): time and compare the opt-in
+  experimental pyDFCSR 1D model.
 - [validate_injector.py](validate_injector.py),
   [validate_l0a.py](validate_l0a.py), and
   [validate_taylor.py](validate_taylor.py): shared beam I/O, provenance,
